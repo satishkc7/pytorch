@@ -574,6 +574,13 @@ class NNModuleVariable(VariableTracker):
                     kwargs,
                 )
 
+    def iter_impl(self, tx: "InstructionTranslator") -> VariableTracker:
+        from . import ListIteratorVariable
+
+        return ListIteratorVariable(
+            self.unpack_var_sequence(tx), mutation_type=ValueMutationNew()
+        )
+
     def call_method(
         self,
         tx: "InstructionTranslator",
@@ -828,9 +835,10 @@ class NNModuleVariable(VariableTracker):
                 )
             return VariableTracker.build(tx, len(module))  # type: ignore[arg-type]
         elif name == "__iter__":
-            return ListIteratorVariable(
-                self.unpack_var_sequence(tx), mutation_type=ValueMutationNew()
-            )
+            return self.iter_impl(tx)
+        #     return ListIteratorVariable(
+        #         self.unpack_var_sequence(tx), mutation_type=ValueMutationNew()
+        #     )
         elif (
             name == "__contains__"
             and isinstance(module, (torch.nn.ModuleDict, torch.nn.ParameterDict))
